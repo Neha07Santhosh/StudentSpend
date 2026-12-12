@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentSpend | Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="home-page">
+
+    <nav class="navbar">
+        <div class="logo">StudentSpend</div>
+        <div class="nav-links">
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}" class="nav-button">Get Started</a>
+        </div>
+    </nav>
+
+    <main class="home-container">
+
+        <section class="hero">
+            <div class="hero-content">
+                <span class="hero-tag">SMART MONEY MANAGEMENT</span>
+
+                <h1>Manage Your Money.<br>
+                    <span>Own Your Future.</span>
+                </h1>
+
+                <p>
+                    A simple and smart expense tracker designed for students.
+                    Track your income, manage monthly expenses and stay within
+                    your budget — all in one place.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{{ url_for('register') }}" class="primary-button">
+                        Get Started
+                    </a>
+
+                    <a href="{{ url_for('login') }}" class="secondary-button">
+                        Login
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="money-card">
+                    <div class="money-icon">₹</div>
+                    <p>Your Money, Your Control</p>
+                    <h2>Spend Smartly.</h2>
+                    <div class="mini-progress">
+                        <div></div>
+                    </div>
+                    <small>Stay on track with your budget</small>
+                </div>
+                <div class="floating-circle">✦</div>
+            </div>
+        </section>
+
+        <section class="features">
+            <h2>Everything You Need</h2>
+            <p class="features-subtitle">
+                Take control of your finances with simple tools.
+            </p>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Track Expenses</h3>
+                    <p>Record and monitor your daily spending easily.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Manage Income</h3>
+                    <p>Keep track of the money you receive.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Monthly Budget</h3>
+                    <p>Set a budget and monitor your spending progress.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="home-cta">
+            <h2>Start Managing Your Money Today!</h2>
+            <p>Small savings today lead to bigger possibilities tomorrow.</p>
+            <a href="{{ url_for('register') }}" class="primary-button">
+                Create Your Account
+            </a>
+        </section>
+
+    </main>
+
+    <footer class="home-footer">
+        © 2026 StudentSpend. Made for students.
+    </footer>
+
+</body>
+</html>
