@@ -1,0 +1,27 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logged Out - StudentSpend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="logout-page">
+
+    <div class="logout-card">
+        <div class="logout-icon">✓</div>
+        <h1>Logged Out Successfully!</h1>
+        <p>You have safely logged out of StudentSpend.</p>
+
+        <a href="{{ url_for('login') }}" class="logout-home">
+            Login Again
+        </a>
+
+        <a href="{{ url_for('home') }}" class="back-home">
+            Back to Homepage
+        </a>
+    </div>
+
+</body>
+</html>
