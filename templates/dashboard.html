@@ -8,9 +8,11 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body class="dashboard-page">
 
 <div class="dashboard">
+
     <nav class="navbar">
         <a href="{{ url_for('home') }}" class="logo">💜 StudentSpend</a>
         <div class="nav-right">
@@ -20,156 +22,172 @@
     </nav>
 
     <main class="content">
+
         <div class="page-heading">
             <div>
-                <span class="eyebrow">YOUR MONEY, YOUR CONTROL</span>
-                <h1>Dashboard ✨</h1>
-                <p>Your financial overview for {{ month_label }}</p>
+                <p class="eyebrow">YOUR FINANCIAL OVERVIEW</p>
+                <h1>Dashboard</h1>
+                <p class="subtitle">Here's how your money is doing this month.</p>
             </div>
-            <a href="{{ url_for('add_transaction') }}" class="add-button">＋ Add Transaction</a>
+            <a href="{{ url_for('add_transaction') }}" class="add-button">
+                + Add Transaction
+            </a>
         </div>
 
-        <div class="cards">
+        <section class="cards">
+
             <div class="card income-card">
-                <div class="card-top"><span>💰</span><span>INCOME</span></div>
-                <p>Monthly Income</p>
-                <h2>₹{{ "%.2f"|format(income) }}</h2>
-                <small>Money received this month</small>
+                <div class="card-top">
+                    <span>💰</span>
+                    <span class="card-label">TOTAL INCOME</span>
+                </div>
+                <h2>₹{{ income }}</h2>
+                <p>Money received this month</p>
             </div>
 
             <div class="card expense-card">
-                <div class="card-top"><span>🛍️</span><span>EXPENSES</span></div>
-                <p>Monthly Expenses</p>
-                <h2>₹{{ "%.2f"|format(expenses) }}</h2>
-                <small>Money spent this month</small>
+                <div class="card-top">
+                    <span>🛍️</span>
+                    <span class="card-label">TOTAL EXPENSES</span>
+                </div>
+                <h2>₹{{ expenses }}</h2>
+                <p>Money spent this month</p>
             </div>
 
             <div class="card balance-card">
-                <div class="card-top"><span>🌱</span><span>BALANCE</span></div>
-                <p>Remaining Balance</p>
-                <h2>₹{{ "%.2f"|format(balance) }}</h2>
-                <small>Available money this month</small>
+                <div class="card-top">
+                    <span>✨</span>
+                    <span class="card-label">REMAINING BALANCE</span>
+                </div>
+                <h2>₹{{ balance }}</h2>
+                <p>Your available balance</p>
             </div>
-        </div>
+
+        </section>
 
         <section class="section budget-section">
             <div class="section-heading">
                 <div>
-                    <span class="eyebrow">SPENDING GOAL</span>
-                    <h2>Monthly Budget 🎯</h2>
-                    <p>Keep your spending under control.</p>
+                    <p class="eyebrow">MONTHLY LIMIT</p>
+                    <h2>Budget Overview</h2>
                 </div>
-                <div class="budget-total">₹{{ "%.2f"|format(budget) }}</div>
+                <span class="budget-total">₹{{ budget }}</span>
             </div>
 
             <div class="budget-info">
-                <span>₹{{ "%.2f"|format(expenses) }} spent</span>
-                <strong>{{ budget_percentage }}%</strong>
+                <span>Monthly spending</span>
+                <strong>₹{{ expenses }}</strong>
             </div>
 
             <div class="progress-track">
                 <div class="progress-bar" style="width: {{ progress_width }}%;"></div>
             </div>
 
-            {% if budget_remaining >= 0 %}
-                <p class="budget-success">✓ ₹{{ "%.2f"|format(budget_remaining) }} remaining in your budget.</p>
+            <div class="budget-info">
+                <span>{{ budget_percentage }}% used</span>
+                <span>₹{{ budget_remaining }} remaining</span>
+            </div>
+
+            {% if expenses <= budget %}
+                <p class="budget-success">🎉 You're within your monthly budget. Keep it up!</p>
             {% else %}
-                <p class="budget-danger">⚠ Budget exceeded by ₹{{ "%.2f"|format(-budget_remaining) }}.</p>
+                <p class="budget-danger">⚠️ You've exceeded your monthly budget.</p>
             {% endif %}
         </section>
 
         <section class="section graph-section">
             <div class="section-heading">
                 <div>
-                    <span class="eyebrow">YOUR SPENDING PATTERN</span>
-                    <h2>Expense Analysis 📊</h2>
-                    <p>Daily spending during {{ month_label }}</p>
+                    <p class="eyebrow">SPENDING PATTERN</p>
+                    <h2>Expense Analytics</h2>
                 </div>
+                <span class="month-tag">{{ month_label }}</span>
             </div>
 
-            {% if graph_labels %}
-                <div class="chart-wrapper">
+            <div class="chart-wrapper">
+                {% if graph_labels %}
                     <canvas id="expenseChart"></canvas>
-                </div>
-            {% else %}
-                <p class="empty-message">No expense data available for this month.</p>
-            {% endif %}
+                {% else %}
+                    <p class="empty-message">📊 No expense data available yet. Add a transaction to see your graph.</p>
+                {% endif %}
+            </div>
         </section>
 
         <section class="section history-section">
-            <span class="eyebrow">YOUR MONEY ACTIVITY</span>
-            <h2>Recent Transactions 🧾</h2>
-            <p>Your transactions for {{ month_label }}</p>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">YOUR RECORDS</p>
+                    <h2>Recent Transactions</h2>
+                </div>
+                <a href="{{ url_for('add_transaction') }}" class="view-link">+ Add New</a>
+            </div>
 
-            {% set ns = namespace(found=false) %}
-            {% for transaction in transactions %}
-                {% if transaction['date'][:7] == current_month %}
-                    {% set ns.found = true %}
+            {% if transactions %}
+                {% for transaction in transactions %}
                     <div class="transaction">
-                        <div class="transaction-details">
-                            <div class="transaction-icon {{ 'income-icon' if transaction['transaction_type'] == 'Income' else 'expense-icon' }}">
-                                {{ '↗' if transaction['transaction_type'] == 'Income' else '↙' }}
-                            </div>
-                            <div>
-                                <h3>{{ transaction['category'] }}</h3>
-                                <p>{{ transaction['description'] }}</p>
-                                <small>{{ transaction['date'] }}</small>
-                            </div>
+                        <div class="transaction-icon">
+                            {% if transaction[2] == 'Income' %}
+                                💵
+                            {% else %}
+                                🛒
+                            {% endif %}
                         </div>
 
-                        {% if transaction['transaction_type'] == 'Income' %}
-                            <span class="income-amount">+ ₹{{ "%.2f"|format(transaction['amount']) }}</span>
+                        <div class="transaction-details">
+                            <strong>{{ transaction[3] }}</strong>
+                            <span>{{ transaction[5] }}</span>
+                        </div>
+
+                        {% if transaction[2] == 'Income' %}
+                            <strong class="income-amount">+ ₹{{ transaction[4] }}</strong>
                         {% else %}
-                            <span class="expense-amount">− ₹{{ "%.2f"|format(transaction['amount']) }}</span>
+                            <strong class="expense-amount">- ₹{{ transaction[4] }}</strong>
                         {% endif %}
                     </div>
-                {% endif %}
-            {% endfor %}
-
-            {% if not ns.found %}
-                <div class="empty-message">No transactions added this month yet.</div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-message">No transactions yet. Start tracking your money!</p>
             {% endif %}
         </section>
 
-        <footer class="dashboard-footer">
-            Made with 💜 for smarter student spending.
-        </footer>
     </main>
+
+    <footer class="dashboard-footer">
+        Made with 💜 for smarter student spending.
+    </footer>
+
 </div>
 
 {% if graph_labels %}
 <script>
-    const labels = {{ graph_labels | tojson }};
-    const values = {{ graph_values | tojson }};
+const ctx = document.getElementById('expenseChart');
 
-    new Chart(document.getElementById('expenseChart'), {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Daily Expenses (₹)',
-                data: values,
-                borderColor: '#8871c7',
-                backgroundColor: 'rgba(136, 113, 199, 0.13)',
-                fill: true,
-                tension: 0.4,
-                pointRadius: 4,
-                pointBackgroundColor: '#8871c7',
-                borderWidth: 3
-            }]
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ graph_labels | tojson }},
+        datasets: [{
+            label: 'Daily Expenses',
+            data: {{ graph_values | tojson }},
+            borderColor: '#9272df',
+            backgroundColor: 'rgba(146, 114, 223, 0.13)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#9272df',
+            pointRadius: 4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false }
         },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false }
-            },
-            scales: {
-                y: { beginAtZero: true },
-                x: { grid: { display: false } }
-            }
+        scales: {
+            y: { beginAtZero: true }
         }
-    });
+    }
+});
 </script>
 {% endif %}
 
